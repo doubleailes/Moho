@@ -21,14 +21,14 @@ only, names no consumer, follows Hydra and UsdImaging quirk for quirk, and
 shares openusd's license, edition and MSRV. What it still needs:
 
 1. **openusd changes merged. Done.** Moho pins mxpv/openusd's main
-   (`9ba0611`), which holds every change Moho needed, the `.mtlx` format
+   (`977b657`), which holds every change Moho needed, the `.mtlx` format
    included.
 2. **Ports moved into openusd.** The eight pull requests of
    mxpv/openusd#195 (#187 to #194) deleted Moho's copies, and
-   `sdf::Path::make_relative` builds `primOrigin`. `TfHash::Combine` over
-   strings and over a sorted map (`tf_hash.rs`) moves into openusd's `tf`
-   as public API, the first pull request. The rest is under "Upstream
-   candidates" in `ROADMAP.md`.
+   `sdf::Path::make_relative` builds `primOrigin`, and
+   `tf::HashState::combine` (mxpv/openusd#225, the plan's first pull
+   request) names prototypes and instance groups. The rest is under
+   "Upstream candidates" in `ROADMAP.md`.
 3. **Scope agreed** in [mxpv/openusd#200](https://github.com/mxpv/openusd/issues/200):
    imaging is in scope, as one `openusd-imaging` crate, with a committed
    C++ dump and a regenerating test as its compliance test. The plan is in

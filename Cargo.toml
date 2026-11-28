@@ -17,10 +17,10 @@ repository = "https://github.com/doubleailes/moho"
 # crates.io `openusd` to it. Bump in order: Moho, then crust-render, then Mantle.
 #
 # Pinned to mxpv/openusd main (9ba0611).
-openusd = { git = "https://github.com/mxpv/openusd", rev = "9ba06114fdb6a43e33f534cc0f8fa4aa1292ee2c" }
-openusd-schemas = { git = "https://github.com/mxpv/openusd", rev = "9ba06114fdb6a43e33f534cc0f8fa4aa1292ee2c" }
+openusd = { git = "https://github.com/mxpv/openusd", rev = "977b657309bbe3f03d49f0bce3b5b87e50e5ef83" }
+openusd-schemas = { git = "https://github.com/mxpv/openusd", rev = "977b657309bbe3f03d49f0bce3b5b87e50e5ef83" }
 # The `.mtlx` file format, from the same openusd revision.
-openusd-mtlx = { git = "https://github.com/mxpv/openusd", rev = "9ba06114fdb6a43e33f534cc0f8fa4aa1292ee2c" }
+openusd-mtlx = { git = "https://github.com/mxpv/openusd", rev = "977b657309bbe3f03d49f0bce3b5b87e50e5ef83" }
 
 # The stack's one wgpu, named only by `moho-render-wgpu` and re-exported by
 # it (`moho_render_wgpu::wgpu`): bumping it is bumping Moho in each consumer.

@@ -35,7 +35,7 @@ use std::rc::{Rc, Weak};
 
 use openusd::gf;
 use openusd::sdf;
-use openusd::tf::Token;
+use openusd::tf::{HashState, Token};
 use openusd::vt::Value;
 
 use crate::data_source::retained::{RetainedContainer, RetainedSampled, RetainedVector, container, value};
@@ -632,7 +632,8 @@ fn constant_primvars_role_hash(primvars: Option<ContainerHandle>) -> String {
     if name_to_role.is_empty() {
         return "NoPrimvars".to_owned();
     }
-    format!("Primvars{:x}", crate::tf_hash::combine_map(&name_to_role))
+    let code = HashState::combine(name_to_role.iter().flat_map(|(name, role)| [name, role]));
+    format!("Primvars{code:x}")
 }
 
 impl InstanceAggregationSceneIndex {
