@@ -38,7 +38,7 @@ use std::rc::{Rc, Weak};
 
 use openusd::sdf;
 
-use openusd::tf::Token;
+use openusd::tf::{HashState, Token};
 use openusd::vt::Value;
 
 use crate::data_source::retained::{RetainedContainer, block, container, value};
@@ -453,7 +453,7 @@ impl InstancerObserver {
 
     /// `ForInstancer<hash>` for an instancer inside this prototype.
     fn instancer_hash(&self, instancer: &sdf::Path) -> String {
-        let h = crate::tf_hash::combine_strings(&[instancer.as_str(), self.propagated.as_str()]);
+        let h = HashState::combine([instancer.as_str(), self.propagated.as_str()]);
         format!("ForInstancer{h:x}")
     }
 

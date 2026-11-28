@@ -35,7 +35,6 @@ pub mod renderer;
 pub mod scene_index;
 pub mod schema;
 pub mod stage;
-mod tf_hash;
 pub mod tokens;
 
 /// The pinned openusd, re-exported so consumers build against exactly the

@@ -6,6 +6,12 @@ before every bump, and add any API Moho starts relying on. Sections written
 before the bump to `d7d2a29` (doubleailes/openusd, upstream `0a4bb1b` plus
 mxpv/openusd#175) were read at `68a867a`.
 
+## Bump to `977b657`
+
+mxpv/openusd main: `tf::HashState::combine` (mxpv/openusd#225), with which
+Moho's `tf_hash.rs` goes, and resolver changes (URI schemes, package paths,
+a shareable resolver) that touch no API Moho uses.
+
 ## Bump to `9ba0611`
 
 mxpv/openusd main: back on upstream, which now holds mxpv/openusd#213 and
@@ -89,8 +95,10 @@ parity changes of mxpv/openusd#195 (#187 to #194).
   single `SdfPath` fields are a `Value::Path` (they were one-element
   `Value::PathVec`s), so a single path and a path array are told apart.
 - `tf::HashState` (C++ `Tf_HashState`, mxpv/openusd#190): `append(bytes)`
-  and `code()`. Moho's `TfHash::Combine` names (`ForInstancer%zx`,
-  `Primvars%zx`) use it in place of its own SpookyHash port (`tf_hash.rs`).
+  and `code()`, and `HashState::combine(parts)` (mxpv/openusd#225), C++
+  `TfHash::Combine` over byte strings in order. Moho's `TfHash::Combine`
+  names call it: `ForInstancer%zx` over two paths, `Primvars%zx` over a
+  map of primvar roles as its entries in key order, each key then role.
 - `SpecSite.layer` is an `sdf::LayerHandle`; its identifier is
   `layer.identifier()`.
 - Core metadata fields are typed: an attribute's `colorSpace` reads as a
