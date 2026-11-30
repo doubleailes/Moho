@@ -11,54 +11,56 @@ Earth's crust and mantle. [Mantle](https://github.com/doubleailes/mantle), the
 DCC, feeds it. [Crust](https://github.com/doubleailes/crust-render), the path
 tracer, and Obsidian, the GPU viewport, consume it.
 
-Status: bootstrap. See `ROADMAP.md` and `docs/architecture.md`.
+Status: being moved into openusd as `openusd-imaging`, then retired (below).
+See `ROADMAP.md` and `docs/architecture.md`.
 
-## Toward an upstream `openusd-imaging`
+## Moving into openusd
 
-Moho is meant to be offered to openusd as an `openusd-imaging` crate. It
-already fits on the boundary: it depends on `openusd` and `openusd-schemas`
-only, names no consumer, follows Hydra and UsdImaging quirk for quirk, and
-shares openusd's license, edition and MSRV. What it still needs:
+Moho is moving into openusd as its `openusd-imaging` crate, following the
+plan agreed in [mxpv/openusd#200](https://github.com/mxpv/openusd/issues/200)
+([the plan](https://github.com/mxpv/openusd/issues/200#issuecomment-7213936329)).
+Each step ports Moho's code to C++'s layout (`hd`, `hdsi`, `usd_imaging`),
+at strict Hydra parity: Moho's additions (`__usdAttributes`,
+`__usdRelationships`, `__usdMetersPerUnit`) stay out.
 
-1. **openusd changes merged. Done.** Moho pins mxpv/openusd's main
-   (`977b657`), which holds every change Moho needed, the `.mtlx` format
-   included.
-2. **Ports moved into openusd.** The eight pull requests of
-   mxpv/openusd#195 (#187 to #194) deleted Moho's copies, and
-   `sdf::Path::make_relative` builds `primOrigin`, and
-   `tf::HashState::combine` (mxpv/openusd#225, the plan's first pull
-   request) names prototypes and instance groups. The rest is under
-   "Upstream candidates" in `ROADMAP.md`.
-3. **Scope agreed** in [mxpv/openusd#200](https://github.com/mxpv/openusd/issues/200):
-   imaging is in scope, as one `openusd-imaging` crate, with a committed
-   C++ dump and a regenerating test as its compliance test. The plan is in
-   [the comment](https://github.com/mxpv/openusd/issues/200#issuecomment-7213936329)
-   that follows; whether the test may normalize the three ordering
-   differences below is open.
-4. **A C++ layout.** Modules `hd` (`scene_index`, `data_source`,
-   `locator`, `schema`, `tokens`, merging, flattening, dependency
-   forwarding, the renderer plugin), `hdsi` (the other filters) and
-   `usd_imaging` (`stage`, instancing propagation, `chain::standard`),
-   landed as one pull request each in that order.
-5. **Parity as a compliance test.** The Hydra comparison runs from
-   `tools/parity/` (both dumpers, the edit generator and the comparator),
-   and `docs/hydra-parity-check.md` has its results on `9ba0611`. What
-   remains is the test openusd asked for: commit the scene index dumps,
-   with the edits and notices applied, and a test that regenerates them,
-   over Moho's fixtures and openusd's `vendor/usd-wg-assets`.
-6. **Moho's additions to Hydra.** `__usdAttributes`, `__usdRelationships`
-   and `__usdMetersPerUnit` stay downstream, or come behind an opt-in if
-   openusd's maintainer prefers.
-7. **openusd's conventions.** Under its lint table Moho has 14 clippy
-   findings; it also needs `max_width = 120`, terse test names (most are
-   longer than four words), comments free of planning steps and change
-   names, `TODO(rayon)` markers where the `Rc`-based scene indices could
-   run in parallel, and a home for `scene_index::testing`.
-8. **Downstream policy split off.** The `moho::openusd`,
-   `moho::openusd_schemas` and `moho::openusd_mtlx` re-exports and the
-   feature forwarding move to a thin downstream crate for the stack's single
-   pin, and the host gives the stage builder its formats (`.mtlx`).
-   `moho-spike`, `moho-render` and `moho-render-wgpu` stay here.
+| Step | Pull request | State |
+|---|---|---|
+| `tf::HashState::combine` | [#225](https://github.com/mxpv/openusd/pull/225) | Merged |
+| Hydra's core (`hd`) | [#230](https://github.com/mxpv/openusd/pull/230) | Merged |
+| Merging, flattening, dependency forwarding | [#231](https://github.com/mxpv/openusd/pull/231) | Merged |
+| The `hdsi` filters, collection expressions | [#232](https://github.com/mxpv/openusd/pull/232) | Merged |
+| The stage scene index, geometry adapters | [#233](https://github.com/mxpv/openusd/pull/233) | Merged |
+| Camera, material, light, render and instancer adapters | [#234](https://github.com/mxpv/openusd/pull/234) | In review |
+| UsdImaging's filters, instancing, `chain::standard` | [#235](https://github.com/mxpv/openusd/pull/235) | In review |
+| The Hydra parity test | [#236](https://github.com/mxpv/openusd/pull/236) | In review |
+| Renderers, plugins and their filters | [#239](https://github.com/mxpv/openusd/pull/239) | In review |
+
+The parity test of #236 replaces `tools/parity/` and
+`docs/hydra-parity-check.md`: it commits C++ dumps over openusd-imaging's
+test scenes and `usd-wg-assets`, and checks the Rust chain against them in
+CI. Porting found differences Moho has too, fixed upstream only: the
+flattening's recent-prims cache, time-varying flags kept across resyncs,
+mistyped attribute values read as empty, and C++'s scene index plugin
+order. openusd's maintainer also reworked the stage scene index while
+merging it (adapters composed over the prim data, asset paths resolved as
+C++ does).
+
+Left:
+
+- **Render control.** `moho-render` and `moho-render-wgpu`, ahead of
+  Hydra, are proposed as `openusd-render` and `openusd-render-wgpu`
+  ([comment](https://github.com/mxpv/openusd/issues/200#issuecomment-7271440954)),
+  awaiting the maintainer's answer.
+- **Follow-ups found by the port:** the scene index create args a renderer
+  plugin hands its filters (`GetSceneIndexCreateArgs`), `HdDataSourceHash`
+  (for instance group names), and time samples interpolated as `GfLerp`
+  does ([mxpv/openusd#237](https://github.com/mxpv/openusd/issues/237)).
+- **Rekall moves off Moho**, onto `openusd` and `openusd-imaging` (and the
+  render crates) directly, as a C++ application uses OpenUSD with nothing in
+  between.
+
+Moho is then retired: it gets fixes only as Rekall needs them until then,
+and new work goes to openusd.
 
 ## License
 

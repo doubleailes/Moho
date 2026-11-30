@@ -39,7 +39,10 @@ the steps that land in this repository or depend on it.
 - The render control side of `moho::renderer::Renderer` (execute, outputs
   and render buffers, render settings, pause, stop and restart, commands,
   stats). `crates/moho-render` drafts it ahead of Hydra, outside the parity
-  core (change `renderer-control`). Reconcile the two once Hydra replaces
+  core (change `renderer-control`). Proposed to openusd as `openusd-render`
+  and `openusd-render-wgpu`
+  ([mxpv/openusd#200](https://github.com/mxpv/openusd/issues/200#issuecomment-7271440954)),
+  awaiting an answer; reconcile it once Hydra replaces
   `HdLegacyRenderControlInterface` with an `HdRenderer` API of its own.
 - Instancing and material-network-resolve filters beyond what S2 needs.
 - Profile the standard chain's per-prim cost when data is read. Strategy
@@ -47,11 +50,12 @@ the steps that land in this repository or depend on it.
   (`docs/streaming-spike.md`), about 2 ms per prim on its two largest
   chunks. The cost of `prim()` and `children()` alone was profiled and cut
   in issue #27 (`docs/walk.md`).
-- Offering Moho upstream as an `openusd-imaging` crate in openusd's
-  workspace, which holds a placeholder for it since `26c81d8`; the steps
-  left are in `README.md`. The `moho::openusd` and `moho::openusd_schemas`
-  re-exports and feature forwarding are a downstream policy (one openusd
-  pin for the stack) and would move to a thin downstream crate then.
+- Moving Moho into openusd as its `openusd-imaging` crate: under way, one
+  pull request per step of the plan in mxpv/openusd#200; the state of each
+  is in `README.md`. Rekall then depends on `openusd` and `openusd-imaging`
+  directly, and Moho is retired. The `moho::openusd` and
+  `moho::openusd_schemas` re-exports and feature forwarding (one openusd pin
+  for the stack) go with it: Rekall pins openusd itself.
 - `HdsiLocatorCachingSceneIndex` on `material`, which UsdImaging's chain
   holds: a cache, to weigh with the per-prim cost profiling above.
 - `UsdImagingSelectionSceneIndex`, for a consumer with a selection.
