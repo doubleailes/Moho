@@ -30,10 +30,12 @@ at strict Hydra parity: Moho's additions (`__usdAttributes`,
 | Merging, flattening, dependency forwarding | [#231](https://github.com/mxpv/openusd/pull/231) | Merged |
 | The `hdsi` filters, collection expressions | [#232](https://github.com/mxpv/openusd/pull/232) | Merged |
 | The stage scene index, geometry adapters | [#233](https://github.com/mxpv/openusd/pull/233) | Merged |
-| Camera, material, light, render and instancer adapters | [#234](https://github.com/mxpv/openusd/pull/234) | In review |
-| UsdImaging's filters, instancing, `chain::standard` | [#235](https://github.com/mxpv/openusd/pull/235) | In review |
+| Camera, material, light, render and instancer adapters | [#234](https://github.com/mxpv/openusd/pull/234) | Merged |
+| UsdImaging's filters, instancing, `chain::standard` | [#235](https://github.com/mxpv/openusd/pull/235) | Merged |
+| Renderers, plugins and their filters | [#239](https://github.com/mxpv/openusd/pull/239) | Merged |
 | The Hydra parity test | [#236](https://github.com/mxpv/openusd/pull/236) | In review |
-| Renderers, plugins and their filters | [#239](https://github.com/mxpv/openusd/pull/239) | In review |
+| One test binary for `openusd-imaging` (Windows CI time) | [#241](https://github.com/mxpv/openusd/pull/241) | In review |
+| Render control (`openusd_imaging::render`, from `moho-render`) | [#240](https://github.com/mxpv/openusd/pull/240) | In review, on mxpv/openusd#241 |
 
 The parity test of #236 replaces `tools/parity/` and
 `docs/hydra-parity-check.md`: it commits C++ dumps over openusd-imaging's
@@ -43,20 +45,22 @@ flattening's recent-prims cache, time-varying flags kept across resyncs,
 mistyped attribute values read as empty, and C++'s scene index plugin
 order. openusd's maintainer also reworked the stage scene index while
 merging it (adapters composed over the prim data, asset paths resolved as
-C++ does).
+C++ does), and the renderer side after mxpv/openusd#239: `create_renderer` builds the
+merging index the host adds its inputs to, as `UsdImagingGLEngine` does,
+and a filter's phase belongs to whoever registers it.
 
 Left:
 
-- **Render control.** `moho-render` and `moho-render-wgpu`, ahead of
-  Hydra, are proposed as `openusd-render` and `openusd-render-wgpu`
-  ([comment](https://github.com/mxpv/openusd/issues/200#issuecomment-7271440954)),
-  awaiting the maintainer's answer.
+- **Render control.** `moho-render` becomes the `render` module of
+  `openusd-imaging` (mxpv/openusd#240), as agreed in
+  [#200](https://github.com/mxpv/openusd/issues/200#issuecomment-7287490898).
+  wgpu stays out of openusd for now: `moho-render-wgpu` moves into Rekall.
 - **Follow-ups found by the port:** the scene index create args a renderer
   plugin hands its filters (`GetSceneIndexCreateArgs`), `HdDataSourceHash`
   (for instance group names), and time samples interpolated as `GfLerp`
   does ([mxpv/openusd#237](https://github.com/mxpv/openusd/issues/237)).
-- **Rekall moves off Moho**, onto `openusd` and `openusd-imaging` (and the
-  render crates) directly, as a C++ application uses OpenUSD with nothing in
+- **Rekall moves off Moho**, onto `openusd` and `openusd-imaging` (render
+  control included) directly, as a C++ application uses OpenUSD with nothing in
   between.
 
 Moho is then retired: it gets fixes only as Rekall needs them until then,
