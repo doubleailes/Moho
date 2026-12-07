@@ -11,17 +11,19 @@ Earth's crust and mantle. [Mantle](https://github.com/doubleailes/mantle), the
 DCC, feeds it. [Crust](https://github.com/doubleailes/crust-render), the path
 tracer, and Obsidian, the GPU viewport, consume it.
 
-Status: being moved into openusd as `openusd-imaging`, then retired (below).
-See `ROADMAP.md` and `docs/architecture.md`.
+Status: **retired.** Moho now lives in openusd as the
+[`openusd-imaging`](https://github.com/mxpv/openusd/tree/main/crates/openusd-imaging)
+crate. Use it instead: new work and fixes go there, and this repository is
+archived.
 
-## Moving into openusd
+## Moved into openusd
 
-Moho is moving into openusd as its `openusd-imaging` crate, following the
-plan agreed in [mxpv/openusd#200](https://github.com/mxpv/openusd/issues/200)
+Moho moved into openusd as its `openusd-imaging` crate, following the plan
+agreed in [mxpv/openusd#200](https://github.com/mxpv/openusd/issues/200)
 ([the plan](https://github.com/mxpv/openusd/issues/200#issuecomment-7213936329)).
-Each step ports Moho's code to C++'s layout (`hd`, `hdsi`, `usd_imaging`),
+Each step ported Moho's code to C++'s layout (`hd`, `hdsi`, `usd_imaging`),
 at strict Hydra parity: Moho's additions (`__usdAttributes`,
-`__usdRelationships`, `__usdMetersPerUnit`) stay out.
+`__usdRelationships`, `__usdMetersPerUnit`) stayed out.
 
 | Step | Pull request | State |
 |---|---|---|
@@ -33,9 +35,10 @@ at strict Hydra parity: Moho's additions (`__usdAttributes`,
 | Camera, material, light, render and instancer adapters | [#234](https://github.com/mxpv/openusd/pull/234) | Merged |
 | UsdImaging's filters, instancing, `chain::standard` | [#235](https://github.com/mxpv/openusd/pull/235) | Merged |
 | Renderers, plugins and their filters | [#239](https://github.com/mxpv/openusd/pull/239) | Merged |
+| Render control (`openusd_imaging::render`, from `moho-render`), with one test binary for `openusd-imaging` (from #241) | [#240](https://github.com/mxpv/openusd/pull/240) | Merged |
+| Time samples interpolated as `GfLerp` does | [#237](https://github.com/mxpv/openusd/issues/237) | Done |
 | The Hydra parity test | [#236](https://github.com/mxpv/openusd/pull/236) | In review |
-| One test binary for `openusd-imaging` (Windows CI time) | [#241](https://github.com/mxpv/openusd/pull/241) | In review |
-| Render control (`openusd_imaging::render`, from `moho-render`) | [#240](https://github.com/mxpv/openusd/pull/240) | In review, on mxpv/openusd#241 |
+| UsdImaging's render settings schema | [#244](https://github.com/mxpv/openusd/pull/244) | In review |
 
 The parity test of #236 replaces `tools/parity/` and
 `docs/hydra-parity-check.md`: it commits C++ dumps over openusd-imaging's
@@ -45,26 +48,26 @@ flattening's recent-prims cache, time-varying flags kept across resyncs,
 mistyped attribute values read as empty, and C++'s scene index plugin
 order. openusd's maintainer also reworked the stage scene index while
 merging it (adapters composed over the prim data, asset paths resolved as
-C++ does), and the renderer side after mxpv/openusd#239: `create_renderer` builds the
-merging index the host adds its inputs to, as `UsdImagingGLEngine` does,
-and a filter's phase belongs to whoever registers it.
+C++ does), and the renderer side after mxpv/openusd#239: `create_renderer`
+builds the merging index the host adds its inputs to, as
+`UsdImagingGLEngine` does, and a filter's phase belongs to whoever
+registers it.
 
-Left:
+## Where Moho's pieces went
 
-- **Render control.** `moho-render` becomes the `render` module of
-  `openusd-imaging` (mxpv/openusd#240), as agreed in
-  [#200](https://github.com/mxpv/openusd/issues/200#issuecomment-7287490898).
-  wgpu stays out of openusd for now: `moho-render-wgpu` moves into Rekall.
-- **Follow-ups found by the port:** the scene index create args a renderer
-  plugin hands its filters (`GetSceneIndexCreateArgs`), `HdDataSourceHash`
-  (for instance group names), and time samples interpolated as `GfLerp`
-  does ([mxpv/openusd#237](https://github.com/mxpv/openusd/issues/237)).
-- **Rekall moves off Moho**, onto `openusd` and `openusd-imaging` (render
-  control included) directly, as a C++ application uses OpenUSD with nothing in
-  between.
+| Moho | Now |
+|---|---|
+| `moho` (the scene index, `chain::standard`) | `openusd-imaging`'s `hd`, `hdsi` and `usd_imaging` modules |
+| `moho-render` (render control) | `openusd_imaging::render` |
+| `moho-render-wgpu` | Rekall's `render-wgpu` crate (wgpu stays out of openusd) |
+| `__usdMetersPerUnit` | Rekall's `stage-unit` renderer filter |
+| `__usdAttributes`, `__usdRelationships` | Dropped (Hydra has no equivalent) |
+| `moho::openusd` re-exports, one pin for the stack | Dropped: consumers pin openusd themselves |
+| `tools/parity/`, `crates/moho-parity` | openusd-imaging's parity test (#236) |
 
-Moho is then retired: it gets fixes only as Rekall needs them until then,
-and new work goes to openusd.
+Rekall, Moho's consumer, moves onto `openusd` and `openusd-imaging`
+directly, with nothing in between, in
+[doubleailes/Rekall#279](https://github.com/doubleailes/Rekall/pull/279).
 
 ## License
 

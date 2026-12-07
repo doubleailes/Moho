@@ -40,7 +40,8 @@ the steps that land in this repository or depend on it.
   and render buffers, render settings, pause, stop and restart, commands,
   stats). `crates/moho-render` drafts it ahead of Hydra, outside the parity
   core (change `renderer-control`). Ported to openusd as `openusd-imaging`'s
-  `render` module (mxpv/openusd#240); its wgpu backend moves into Rekall.
+  `render` module (mxpv/openusd#240, merged); its wgpu backend moved into
+  Rekall's `render-wgpu`.
   Reconcile it once Hydra replaces
   `HdLegacyRenderControlInterface` with an `HdRenderer` API of its own.
 - Instancing and material-network-resolve filters beyond what S2 needs.
@@ -49,10 +50,11 @@ the steps that land in this repository or depend on it.
   (`docs/streaming-spike.md`), about 2 ms per prim on its two largest
   chunks. The cost of `prim()` and `children()` alone was profiled and cut
   in issue #27 (`docs/walk.md`).
-- Moving Moho into openusd as its `openusd-imaging` crate: under way, one
-  pull request per step of the plan in mxpv/openusd#200; the state of each
-  is in `README.md`. Rekall then depends on `openusd` and `openusd-imaging`
-  directly, and Moho is retired. The `moho::openusd` and
+- Moving Moho into openusd as its `openusd-imaging` crate: done, one pull
+  request per step of the plan in mxpv/openusd#200, listed in `README.md`
+  (the parity test, #236, and the render settings schema, #244, are in
+  review). Rekall moves onto `openusd` and `openusd-imaging` directly in
+  doubleailes/Rekall#279, and Moho is retired. The `moho::openusd` and
   `moho::openusd_schemas` re-exports and feature forwarding (one openusd pin
   for the stack) go with it: Rekall pins openusd itself.
 - `HdsiLocatorCachingSceneIndex` on `material`, which UsdImaging's chain
