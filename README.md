@@ -1,5 +1,12 @@
 # Moho
 
+> [!WARNING]
+> **Moho is archived.** This repository is read-only and no longer
+> maintained. Moho now lives in openusd as the
+> [`openusd-imaging`](https://github.com/mxpv/openusd/tree/main/crates/openusd-imaging)
+> crate: use it instead, and send issues and pull requests to
+> [mxpv/openusd](https://github.com/mxpv/openusd).
+
 A renderer-agnostic scene index over [openusd](https://github.com/mxpv/openusd)
 stages, in the model of Hydra 2.0. Moho sits between a composed USD stage and
 the renderers that draw it: it hands out prims as lazily evaluated data
@@ -38,7 +45,7 @@ at strict Hydra parity: Moho's additions (`__usdAttributes`,
 | Render control (`openusd_imaging::render`, from `moho-render`), with one test binary for `openusd-imaging` (from #241) | [#240](https://github.com/mxpv/openusd/pull/240) | Merged |
 | Time samples interpolated as `GfLerp` does | [#237](https://github.com/mxpv/openusd/issues/237) | Done |
 | The Hydra parity test | [#236](https://github.com/mxpv/openusd/pull/236) | In review |
-| UsdImaging's render settings schema | [#244](https://github.com/mxpv/openusd/pull/244) | In review |
+| UsdImaging's render settings schema | [#244](https://github.com/mxpv/openusd/pull/244) | Merged |
 
 The parity test of #236 replaces `tools/parity/` and
 `docs/hydra-parity-check.md`: it commits C++ dumps over openusd-imaging's
